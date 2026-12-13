@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Гуртожиток: Завдання</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb; --surface: #ffffff; --surface-2: #eef1f7;
+      --text: #1c2333; --text-muted: #5b6478;
+      --accent: #4f6ef7; --accent-hover: #3d59d9;
+      --success: #2fa36b; --danger: #e5484d; --warning: #f5a623;
+      --border: #e3e8f0; --shadow: 0 4px 16px rgba(28, 35, 51, 0.08);
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #12151d; --surface: #1b2030; --surface-2: #252b3d;
+        --text: #e8ebf4; --text-muted: #9aa3b8; --border: #2d344a;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 1rem; }
+    .hidden { display: none !important; }
+
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 1rem 0; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow);
+    }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 800px; margin: 0 auto; padding: 0 1rem; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .logo { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+    .user-info { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+    .user-name { font-weight: 600; }
+
+    #authSection {
+      background: var(--surface); border-radius: var(--radius); padding: 2rem;
+      margin: 2rem auto; max-width: 400px; box-shadow: var(--shadow); text-align: center;
+    }
+    #authSection h2 { margin-bottom: 1rem; color: var(--accent); }
+    .auth-tabs { display: flex; margin-bottom: 1.5rem; background: var(--surface-2); border-radius: 8px; padding: 4px; gap: 4px; }
+    .auth-tab {
+      flex: 1; padding: 0.6rem; border: none; border-radius: 6px; cursor: pointer;
+      font: inherit; font-weight: 600; color: var(--text-muted); background: transparent; transition: 0.2s;
+    }
+    .auth-tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+
+    .field { margin-bottom: 1rem; text-align: left; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.3rem; }
+    .field input, .field textarea {
+      width: 100%; padding: 0.7rem; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 0.95rem;
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+    .field textarea { resize: vertical; min-height: 60px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn {
+      font-family: inherit; font-size: 0.95rem; font-weight: 700; border: none;
+      border-radius: 10px; cursor: pointer; padding: 0.75rem 1.5rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      transition: all 0.2s; width: 100%; margin-top: 0.5rem;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 8px; width: auto; margin-top: 0; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-2); }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--surface-2); color: var(--danger); }
+
+    .create-card {
+      background: var(--surface); border-radius: var(--radius); padding: 1.5rem;
+      margin: 1.5rem 0; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .create-card h2 { margin-bottom: 1rem; }
+    .tasks-header { display: flex; justify-content: space-between; align-items: center; margin: 1.5rem 0 0.75rem; }
+    .filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filter { padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.85rem; }
+    .filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .task-card {
+      background: var(--surface); border-radius: var(--radius); padding: 1.2rem;
+      margin-bottom: 1rem; border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .task-title { font-size: 1.05rem; font-weight: 700; flex: 1; overflow-wrap: anywhere; }
+    .task-meta { font-size: 0.85rem; color: var(--text-muted); }
+    .task-status {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap;
+    }
+    .status-open { background: #e0e7ff; color: #3d59d9; }
+    .status-taken { background: #fef3c7; color: #b45309; }
+    .status-done { background: #d1fae5; color: #047857; }
+    .task-details { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+    .task-details strong { color: var(--text); }
+    .task-desc { font-size: 0.9rem; color: var(--text-muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .task-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
+    .empty { text-align: center; color: var(--text-muted); padding: 2rem; }
+
+    .toast {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--text); color: var(--bg); padding: 0.75rem 1.5rem; max-width: 90vw; text-align: center;
+      border-radius: 999px; font-weight: 600; font-size: 0.9rem; z-index: 100;
+      transition: all 0.3s; opacity: 0; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { background: var(--success); color: #fff; }
+    .toast.error { background: var(--danger); color: #fff; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">🏠 Гуртожиток</div>
+      <div id="userHeader" class="user-info hidden">
+        <span class="user-name" id="displayName"></span>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Вийти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Приховано, доки Firebase не перевірить сесію (без блимання форми) -->
+  <section id="authSection" class="hidden">
+    <h2>Вхід у систему</h2>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLogin">Вхід</button>
+      <button type="button" class="auth-tab" id="tabRegister">Реєстрація</button>
+    </div>
+    <form id="authForm">
+      <div class="field hidden" id="nameAuthField">
+        <label for="regName">Ім'я та прізвище</label>
+        <input type="text" id="regName" placeholder="Павлюк Макар" maxlength="40" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" placeholder="student@example.com" required autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="authPassword">Пароль</label>
+        <input type="password" id="authPassword" placeholder="Мінімум 6 символів" required minlength="6" autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" id="authSubmitBtn">Увійти</button>
+    </form>
+  </section>
+
+  <main class="container hidden" id="mainApp">
+    <section class="create-card">
+      <h2>➕ Створити завдання</h2>
+      <form id="taskForm">
+        <div class="field">
+          <label for="taskTitle">Що потрібно зробити?</label>
+          <input type="text" id="taskTitle" placeholder="Купити сухарики" required maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="taskDesc">Деталі</label>
+          <textarea id="taskDesc" placeholder="Солоні, 2 пачки" maxlength="500"></textarea>
+        </div>
+        <div class="field">
+          <label for="taskRoom">Куди принести?</label>
+          <input type="text" id="taskRoom" placeholder="23 кімната" required maxlength="40" />
+        </div>
+        <div class="field">
+          <label for="taskPrice">Винагорода (грн)</label>
+          <input type="number" id="taskPrice" placeholder="20" min="0" max="100000" step="1" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="taskSubmitBtn">Опублікувати</button>
+      </form>
+    </section>
+
+    <div class="tasks-header">
+      <h2>📋 Завдання</h2>
+      <span id="taskCount">0</span>
+    </div>
+    <div class="filters" id="filters">
+      <button type="button" class="btn btn-outline btn-sm filter active" data-filter="all">Усі</button>
+      <button type="button" class="btn btn-outline btn-sm filter" data-filter="open">Відкриті</button>
+      <button type="button" class="btn btn-outline btn-sm filter" data-filter="mine">Мої</button>
+    </div>
+    <div id="tasksList"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyARMCau0IgsnjMMGVlYnhMy2XDRkrRBQw4",
+  authDomain: "gyrt-market.firebaseapp.com",
+  projectId: "gyrt-market",
+  storageBucket: "gyrt-market.firebasestorage.app",
+  messagingSenderId: "675605922885",
+  appId: "1:675605922885:web:762ea95a60273aacbf8f2c"
+};
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const tasksRef = collection(db, "tasks");
+
+    const $ = (id) => document.getElementById(id);
+    const authSection = $('authSection'), mainApp = $('mainApp'), userHeader = $('userHeader');
+
+    let currentUser = null;
+    let isRegisterMode = false;
+    let allTasks = [];
+    let activeFilter = 'all';
+    let unsubscribeTasks = null;
+
+    const userName = (u) => (u && u.displayName) || 'Користувач';
+
+    /* ============ ТОСТ ============ */
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type + ' show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    /* ============ АВТОРИЗАЦІЯ ============ */
+    function setAuthMode(register) {
+      isRegisterMode = register;
+      $('tabLogin').classList.toggle('active', !register);
+      $('tabRegister').classList.toggle('active', register);
+      $('nameAuthField').classList.toggle('hidden', !register);
+      $('regName').required = register;
+      $('authPassword').autocomplete = register ? 'new-password' : 'current-password';
+      $('authSubmitBtn').textContent = register ? 'Зареєструватися' : 'Увійти';
+    }
+    $('tabLogin').addEventListener('click', () => setAuthMode(false));
+    $('tabRegister').addEventListener('click', () => setAuthMode(true));
+
+    function authErrorMessage(code) {
+      const map = {
+        'auth/email-already-in-use': 'Цей email вже зайнятий',
+        'auth/invalid-credential': 'Невірний email або пароль',
+        'auth/wrong-password': 'Невірний email або пароль',
+        'auth/user-not-found': 'Невірний email або пароль',
+        'auth/invalid-email': 'Некоректний email',
+        'auth/weak-password': 'Пароль занадто короткий (мінімум 6 символів)',
+        'auth/too-many-requests': 'Забагато спроб, спробуйте пізніше',
+        'auth/network-request-failed': "Немає з'єднання з мережею",
+        'auth/user-disabled': 'Акаунт заблоковано',
+        'auth/api-key-not-valid': 'Проблема з ключем Firebase. Зверніться до адміністратора.',
+        'auth/operation-not-allowed': 'Увімкніть Email/Password у Firebase.',
+        'auth/unauthorized-domain': 'Додайте домен у дозволені в Firebase.'
+      };
+      return map[code] || 'Помилка. Перевірте дані.';
+    }
+
+    $('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      const name = $('regName').value.trim();
+      const btn = $('authSubmitBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Зачекайте...';
+      try {
+        if (isRegisterMode) {
+          if (name.length < 2) throw { custom: "Введіть ім'я (мінімум 2 символи)" };
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          // onAuthStateChanged спрацював ще до updateProfile — оновлюємо шапку вручну
+          $('displayName').textContent = name;
+          showToast('Реєстрація успішна!', 'success');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast('Вітаємо!', 'success');
+        }
+        $('authForm').reset();
+      } catch (err) {
+        console.error(err);
+        showToast(err.custom || authErrorMessage(err.code), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isRegisterMode ? 'Зареєструватися' : 'Увійти';
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        authSection.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        userHeader.classList.remove('hidden');
+        $('displayName').textContent = userName(user);
+        loadTasks();
+      } else {
+        if (unsubscribeTasks) { unsubscribeTasks(); unsubscribeTasks = null; }
+        allTasks = [];
+        authSection.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        userHeader.classList.add('hidden');
+        $('tasksList').replaceChildren();
+      }
+    });
+
+    /* ============ ЗАВАНТАЖЕННЯ ============ */
+    function loadTasks() {
+      if (unsubscribeTasks) unsubscribeTasks();
+      const q = query(tasksRef, orderBy('createdAt', 'desc'), limit(50));
+      unsubscribeTasks = onSnapshot(q,
+        (snapshot) => {
+          allTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderTasks();
+        },
+        (err) => {
+          console.error(err);
+          showToast('Не вдалося завантажити завдання', 'error');
+        });
+    }
+
+    /* ============ СТВОРЕННЯ ============ */
+    $('taskForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const btn = $('taskSubmitBtn');
+      const price = Math.max(0, Math.min(100000, parseInt($('taskPrice').value, 10) || 0));
+      btn.disabled = true;
+      try {
+        await addDoc(tasksRef, {
+          title: $('taskTitle').value.trim(),
+          desc: $('taskDesc').value.trim(),
+          room: $('taskRoom').value.trim(),
+          price,
+          authorId: currentUser.uid,
+          authorName: userName(currentUser),
+          status: 'open',
+          takenBy: null,
+          takenByName: null,
+          createdAt: serverTimestamp()
+        });
+        $('taskForm').reset();
+        showToast('Завдання створено!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Не вдалося створити завдання', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ============ ДІЇ ============ */
+    const taskDoc = (id) => doc(db, 'tasks', id);
+
+    async function run(btn, fn, okMsg) {
+      btn.disabled = true;
+      try {
+        await fn();
+        showToast(okMsg, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(err.code === 'permission-denied'
+          ? 'Дія недоступна: завдання вже змінили або видалили'
+          : 'Помилка. Спробуйте ще раз', 'error');
+        btn.disabled = false;
+      }
+    }
+
+    const takeTask = (id) => updateDoc(taskDoc(id), {
+      status: 'taken', takenBy: currentUser.uid, takenByName: userName(currentUser)
+    });
+    const releaseTask = (id) => updateDoc(taskDoc(id), {
+      status: 'open', takenBy: null, takenByName: null
+    });
+    const finishTask = (id) => updateDoc(taskDoc(id), { status: 'done' });
+
+    /* ============ РЕНДЕР ============ */
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+
+    function actionBtn(label, cls, handler) {
+      const b = el('button', 'btn btn-sm ' + cls, label);
+      b.type = 'button';
+      b.addEventListener('click', () => handler(b));
+      return b;
+    }
+
+    function labeled(label, value) {
+      const s = el('span');
+      s.append(el('strong', '', label), document.createTextNode(value));
+      return s;
+    }
+
+    function formatDate(ts) {
+      if (!ts || !ts.toDate) return '';
+      return ts.toDate().toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    const STATUS = {
+      open: ['Відкрито', 'status-open'],
+      taken: ['В роботі', 'status-taken'],
+      done: ['Виконано', 'status-done']
+    };
+
+    function renderTasks() {
+      const list = $('tasksList');
+      const uid = currentUser ? currentUser.uid : null;
+      const tasks = allTasks.filter(t =>
+        activeFilter === 'open' ? t.status === 'open' :
+        activeFilter === 'mine' ? (t.authorId === uid || t.takenBy === uid) : true);
+
+      $('taskCount').textContent = tasks.length;
+      list.replaceChildren();
+
+      if (tasks.length === 0) {
+        list.append(el('p', 'empty', activeFilter === 'all'
+          ? 'Завдань ще немає. Створіть перше!' : 'У цьому фільтрі нічого немає'));
+        return;
+      }
+
+      tasks.forEach(task => {
+        const isAuthor = task.authorId === uid;
+        const isTaker = task.takenBy === uid;
+        const [statusText, statusCls] = STATUS[task.status] || STATUS.done;
+
+        const card = el('div', 'task-card');
+        const head = el('div', 'task-head');
+        head.append(el('h3', 'task-title', task.title), el('span', 'task-status ' + statusCls, statusText));
+
+        const date = formatDate(task.createdAt);
+        card.append(head, el('div', 'task-meta', '👤 ' + (task.authorName || 'Користувач') + (date ? ' · ' + date : '')));
+
+        const details = el('div', 'task-details');
+        details.append(labeled('Кімната: ', task.room || '—'), labeled('Ціна: ', (task.price ?? 0) + ' грн'));
+        card.append(details);
+
+        if (task.takenByName && task.status !== 'open') {
+          card.append(el('div', 'task-meta', '🛠 Виконує: ' + task.takenByName));
+        }
+        if (task.desc) card.append(el('p', 'task-desc', task.desc));
+
+        const actions = el('div', 'task-actions');
+        if (task.status === 'open' && !isAuthor) {
+          actions.append(actionBtn('Взяти', 'btn-warning', b => run(b, () => takeTask(task.id), 'Ви взяли завдання')));
+        }
+        if (task.status === 'taken' && isTaker) {
+          actions.append(
+            actionBtn('Виконано', 'btn-success', b => run(b, () => finishTask(task.id), 'Завдання виконано')),
+            actionBtn('Відмовитись', 'btn-outline', b => run(b, () => releaseTask(task.id), 'Ви відмовились від завдання'))
+          );
+        }
+        if (isAuthor) {
+          actions.append(actionBtn('Видалити', 'btn-danger', b => {
+            if (!confirm('Видалити "' + task.title + '"?')) return;
+            run(b, () => deleteDoc(taskDoc(task.id)), 'Видалено');
+          }));
+        }
+        if (actions.children.length) card.append(actions);
+        list.append(card);
+      });
+    }
+
+    $('filters').addEventListener('click', (e) => {
+      const b = e.target.closest('.filter');
+      if (!b) return;
+      activeFilter = b.dataset.filter;
+      document.querySelectorAll('.filter').forEach(f => f.classList.toggle('active', f === b));
+      renderTasks();
+    });
+  </script>
+</body>
+</html>
